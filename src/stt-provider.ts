@@ -506,8 +506,16 @@ export async function micEnergy(
 
 // ─── Provider ───
 
+/** Raw mic capture surface (newer than the SDK types bundled with this
+ *  plugin): speech-to-speech consumers probe `createRawCapture` before use. */
+type RawCapture = {
+  start: () => Promise<void>;
+  take: () => Promise<RawChunk>;
+  stop: () => Promise<void>;
+};
+
 export function createSttProvider(ctx: PluginContext): SttProvider {
-  return {
+  const provider: SttProvider = {
     id: "voice",
     createEngine: (kind, onLiveText, onSpeechEnd, onError) => {
       const engine: SttEngine =
@@ -519,4 +527,17 @@ export function createSttProvider(ctx: PluginContext): SttProvider {
     setSuppress: (suppress) => setSttSuppress(ctx.backend, suppress),
     micEnergy: () => micEnergy(ctx.backend),
   };
+  // Raw PCM for speech-to-speech engines (Gemini Live): the same backend
+  // capture the cloud engine polls, exposed without segmentation.
+  return Object.assign(provider, {
+    createRawCapture: (): RawCapture => ({
+      start: async () => {
+        await ctx.backend.call("stt.start_raw");
+      },
+      take: () => ctx.backend.call<RawChunk>("stt.take_raw_audio"),
+      stop: async () => {
+        await ctx.backend.call("stt.stop_raw").catch(() => {});
+      },
+    }),
+  });
 }
