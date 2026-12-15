@@ -1,9 +1,9 @@
 // Speech Recognition feature plugin frontend (the `stt` plugin — carved from
 // the pre-split voice plugin): the Speech Recognition settings tab, its
 // cloud STT endpoint card on the Connection tab (the tab itself is owned by
-// the chat plugin), the General tab's Voice Input section (microphone
-// shortcut + voice interrupt, moved from the host InterfaceSection), the
-// SttProvider (local Moonshine + cloud), and the main-window
+// the chat plugin), the Speech Recognition tab's Voice Input section (voice
+// interrupt; the mic shortcut recorder lives in the chat plugin's Shortcuts
+// tab), the SttProvider (local Moonshine + cloud), and the main-window
 // MicShortcutController that owns the host mic shortcut when the chat panel
 // is absent. The mic lifecycle reaction and preview playback that spanned
 // both halves live in the tts plugin; chat drives this plugin's engine
@@ -59,13 +59,16 @@ export default definePlugin((ctx: PluginContext) => {
       return <SttCloudSection ctx={ctx} />;
     },
   });
-  // General tab: voice input prefs (mic shortcut + barge-in), order 105 to
-  // sit deterministically below the chat plugin's General cards (order 100).
+  // Speech Recognition tab: voice input / barge-in preferences. The section id
+  // stays "general.voiceInput" for compatibility with the old host/General
+  // tab contribution; only its tab placement moves. The mic shortcut recorder
+  // lives in the chat plugin's centralized Shortcuts tab; this card keeps the
+  // voice-interrupt toggle with the rest of the STT settings.
   ctx.settings.registerSection({
     id: "general.voiceInput",
-    tabId: "general",
+    tabId: "stt",
     slot: "top",
-    order: 105,
+    order: 110,
     component: function VoiceInputViaCtx() {
       return <VoiceInputSection ctx={ctx} />;
     },
